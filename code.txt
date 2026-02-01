@@ -1,0 +1,57 @@
+< task 1 >
+
+SELECT od. * , 
+(SELECT customer_id
+	FROM orders o
+	WHERE o.id = od.order_id ) customer_table
+FROM order_details od;
+
+< task 2 >
+
+//* I have modified the task by adding visible shipper_id to verify myself*//
+
+SELECT od.*, (SELECT shipper_id
+FROM orders o
+WHERE od.order_id = o.id and shipper_id = 3) as shipper_id
+FROM order_details od
+WHERE (
+SELECT shipper_id
+FROM orders o
+WHERE od.order_id = o.id) IN (3);
+
+< task 3 >
+
+SELECT od.order_id, AVG(od.quantity)
+FROM (
+SELECT * FROM order_details od
+WHERE od.quantity>10) od
+GROUP BY od.order_id;
+
+< task 4 >
+
+WITH temp AS (
+SELECT * FROM order_details od
+WHERE od.quantity>10)
+
+SELECT temp.order_id, AVG(temp.quantity)
+FROM temp
+GROUP BY temp.order_id;
+
+< task 5 >
+
+DROP FUNCTION IF EXISTS home_task3_database.divide;
+DELIMITER //
+CREATE FUNCTION divide (input_1 INT, input_2 INT)
+RETURNS FLOAT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+DECLARE result FLOAT;
+SET result = input_1 / input_2;
+RETURN result;
+END //
+DELIMITER ;
+
+
+SELECT od.id, od.quantity, divide(od.quantity, 2)
+FROM order_details AS od;
